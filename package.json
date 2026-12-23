@@ -1,0 +1,10 @@
+{
+  "name": "dpdp-developer-guide",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Plain-English guide to India's DPDP Act for developers, with a tested database schema",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22.13" },
+  "scripts": { "test": "node --test" }
+}
