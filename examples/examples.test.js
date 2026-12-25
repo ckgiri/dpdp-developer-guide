@@ -80,6 +80,29 @@ test("inactivity erasure counts from the later date and warns 48 hours before", 
   assert.deepEqual(plan, { warnUserBy: d("2030-05-11"), eraseAt: d("2030-05-13") });
 });
 
+// guide/05-retention-and-erasure.md, "Copies in your other tables"
+test("a copied name is erased only if it is cleaned before the user is deleted", () => {
+  const clean = "UPDATE reviews SET author_name = 'Deleted user' WHERE user_id = 'u1'";
+  const remove = "DELETE FROM users WHERE id = 'u1'";
+  const nameAfter = (...steps) => {
+    const db = new DatabaseSync(":memory:");
+    db.exec(`PRAGMA foreign_keys = ON;
+      CREATE TABLE users (id TEXT PRIMARY KEY);
+      CREATE TABLE reviews (
+        id INTEGER PRIMARY KEY,
+        user_id TEXT REFERENCES users (id) ON DELETE SET NULL,
+        author_name TEXT NOT NULL,
+        body TEXT NOT NULL
+      );
+      INSERT INTO users VALUES ('u1');
+      INSERT INTO reviews VALUES (1, 'u1', 'Asha', 'Good tea');`);
+    for (const step of steps) db.exec(step);
+    return db.prepare("SELECT author_name FROM reviews").get().author_name;
+  };
+  assert.equal(nameAfter(remove, clean), "Asha"); // 0 rows matched, and no error
+  assert.equal(nameAfter(clean, remove), "Deleted user");
+});
+
 test("the detailed breach report is due 72 hours after becoming aware", () => {
   assert.deepEqual(detailedReportDueBy(d("2027-06-01T10:00:00Z")), d("2027-06-04T10:00:00Z"));
 });

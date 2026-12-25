@@ -23,6 +23,7 @@ Main duties apply from 13 May 2027. Ticking every box does not prove compliance,
 ## Retention
 - [ ] Retention period set for every data type ([ch. 5](guide/05-retention-and-erasure.md))
 - [ ] Data and logs kept for at least one year, then erased
+- [ ] Names and contact details copied into other tables erased before the user row
 - [ ] Erasure reaches vendors, exports, indexes and restored backups
 - [ ] Large platforms: three-year inactivity erasure with 48-hour warning
 
