@@ -71,7 +71,17 @@ FROM pg_constraint
 WHERE contype = 'f' AND confrelid = 'users'::regclass;
 ```
 
-This only finds foreign keys. Search your schema for copied names, emails and phone numbers too. Free text, such as the review itself, can also name her, and no query will find that for you.
+This only finds foreign keys. Copied names, emails and phone numbers can also be in tables that do not point at `users`. Search the column names for them, and add the words that your schema uses:
+
+```sql
+SELECT table_name, column_name
+FROM information_schema.columns
+WHERE table_schema NOT IN ('pg_catalog', 'information_schema')
+  AND column_name ~* 'name|email|phone|mobile|address'
+ORDER BY table_name, column_name;
+```
+
+Free text, such as the review itself, can also name her, and no query will find that for you.
 
 ## Backups
 
