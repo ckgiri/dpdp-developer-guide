@@ -36,6 +36,53 @@ erasurePlan({
 
 Pass `otherLawUntil` for fields another law needs, such as invoices. Do it field by field. A tax invoice needs her name, and it does not need her delivery notes.
 
+## Copies in your other tables
+
+Say your reviews show the author's name, and the name is saved in the `reviews` table:
+
+```sql
+CREATE TABLE reviews (
+  id          INTEGER PRIMARY KEY,
+  user_id     TEXT REFERENCES users (id) ON DELETE SET NULL,
+  author_name TEXT NOT NULL,
+  body        TEXT NOT NULL
+);
+```
+
+Delete her row in `users`, and her reviews stay with `user_id` empty and her name still on them. That name is still personal data. *(Section 2(t))* You also can no longer find those rows by her ID. If your cleanup runs after that, it matches 0 rows and reports no error.
+
+So the order matters. Clean the other tables first and delete the user last, in one transaction:
+
+```sql
+BEGIN;
+SELECT 1 FROM users WHERE id = 'u1' FOR UPDATE;  -- Postgres. SQLite does not need it.
+UPDATE reviews SET author_name = 'Deleted user' WHERE user_id = 'u1';
+DELETE FROM users WHERE id = 'u1';
+COMMIT;
+```
+
+The `FOR UPDATE` line is for a review she posts while this runs. Without it, that review can be saved between the last two steps and keep her name.
+
+To find the tables to check in Postgres, list everything that points at `users`:
+
+```sql
+SELECT conrelid::regclass AS table_name, confdeltype AS on_delete  -- n = SET NULL, c = CASCADE
+FROM pg_constraint
+WHERE contype = 'f' AND confrelid = 'users'::regclass;
+```
+
+This only finds foreign keys. Copied names, emails and phone numbers can also be in tables that do not point at `users`. Search the column names for them, and add the words that your schema uses:
+
+```sql
+SELECT table_name, column_name
+FROM information_schema.columns
+WHERE table_schema NOT IN ('pg_catalog', 'information_schema')
+  AND column_name ~* 'name|email|phone|mobile|address'
+ORDER BY table_name, column_name;
+```
+
+Free text, such as the review itself, can also name her, and no query will find that for you.
+
 ## Backups
 
 Nobody edits individual rows inside a backup. Let backups expire on schedule, keep a list of erased user IDs, and re-apply that list after any restore. Test that second step, because it is the one people skip.

@@ -80,6 +80,6 @@ Spotted a mistake? [Open an issue](https://github.com/ckgiri/dpdp-developer-guid
 
 ## Also useful
 
-[dpdp-for-ecommerce](https://github.com/ckgiri/dpdp-for-ecommerce) follows one order through an online store. [consentbar](https://github.com/ckgiri/consentbar) is a consent banner in 23 languages. [dpdp-india](https://github.com/dpdp-india/dpdp-india) masks Aadhaar, PAN and UPI IDs in logs.
+[dpdp-for-ecommerce](https://github.com/ckgiri/dpdp-for-ecommerce) follows one order through an online store. [consentbar](https://github.com/ckgiri/consentbar) is a consent banner in 23 languages. [dpdp-india](https://github.com/dpdp-india/dpdp-india) masks Aadhaar, PAN and UPI IDs in logs. [dpdp-kit](https://github.com/yogesh2902/dpdp-kit) adds consent records, access requests and erasure to Node.js apps.
 
 [MIT license](LICENSE) · [CK Giri](https://ckgiri.com)
